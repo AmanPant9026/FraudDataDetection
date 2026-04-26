@@ -1,0 +1,20 @@
+{
+  "n_real_class1": 5969,
+  "results": [
+    {
+      "exp_name": "phase2A_norm_gentle",
+      "n_trials": 5,
+      "n_rows_per_trial": 5969,
+      "Shape_mean": 0.9827860613174149,
+      "Shape_std": 0.0023890688548711472,
+      "Trend_mean": 0.9809603438723812,
+      "Trend_std": 0.0019667831345008433,
+      "Overall_mean": 0.9818732025948981,
+      "Overall_std": 0.002147862140228298,
+      "Shape_err_pct_mean": 1.721393868258514,
+      "Trend_err_pct_mean": 1.903965612761882,
+      "Shape_err_pct_std": 0.23890688548711472,
+      "Trend_err_pct_std": 0.19667831345008432
+    }
+  ]
+}

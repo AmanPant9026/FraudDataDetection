@@ -1,32 +1,68 @@
+# Python
+**/__pycache__/**
+*.pyc
+*.pyo
+*.pyd
+
+# Datasets - ignore all raw data, keep only data/Info metadata
+data/**
+!data/
+!data/Info/
+!data/Info/**
+
+# Generated/heavy folders
+synthetic/**
+impute/**
+workspace/**
+debug/**
+wandb/**
+
+# Checkpoints/models
+tabdiff/ckpt/**
+**/ckpt/**
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+
+# Ignore all results by default
+tabdiff/result/**
+
+# Keep only selected metric/sample files from results
+!tabdiff/result/
+!tabdiff/result/**/
+!tabdiff/result/**/all_results.json
+!tabdiff/result/**/phase5_results.json
+!tabdiff/result/**/phase5_results_f1star.json
+!tabdiff/result/**/phase2_class1_rescore_summary.json
+
+# keep sample csv only, not shapes/trends/density plots
+!tabdiff/result/**/samples.csv
+
+# Eval dump folders
+eval/report_runs/**
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
 *~
- 
-# =============================================================================
-# Jupyter / notebooks
-# =============================================================================
-.ipynb_checkpoints/
- 
-# =============================================================================
-# Virtual environments
-# =============================================================================
+
+# Env/build
 venv/
 env/
 .venv/
 *.egg-info/
 build/
 dist/
- 
-# =============================================================================
-# Logs and temp files
-# =============================================================================
+
+# Logs/temp/backup
 *.log
 *.tmp
-*.bak
-*.bak.*
-*.swp
 *.orig
 .pytest_cache/
- 
-# =============================================================================
-# Backup files (e.g. main.py.bak)
-# =============================================================================
 *.bak
+*.bak.*

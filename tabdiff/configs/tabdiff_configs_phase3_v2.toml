@@ -1,0 +1,117 @@
+[data]
+dequant_dist = "none"
+int_dequant_factor = 0
+
+[unimodmlp_params]
+num_layers = 2
+d_token = 4
+n_head = 1
+factor = 32
+bias = true
+dim_t = 1024
+use_mlp = true
+
+[diffusion_params]
+num_timesteps = 50
+scheduler = "power_mean"
+cat_scheduler = "log_linear"
+noise_dist = "uniform_t"
+
+[diffusion_params.sampler_params]
+stochastic_sampler = true
+second_order_correction = true
+
+[diffusion_params.edm_params]
+precond = true
+sigma_data = 1.0
+net_conditioning = "sigma"
+
+[diffusion_params.noise_dist_params]
+P_mean = -1.2
+P_std = 1.2
+
+[diffusion_params.noise_schedule_params]
+sigma_min = 0.002
+sigma_max = 80
+rho = 7
+eps_max = 1e-3
+eps_min = 1e-5
+rho_init = 7.0
+rho_offset = 5.0
+k_init = -6.0
+k_offset = 1.0
+
+[train.main]
+steps = 8000
+lr = 0.001
+weight_decay = 0
+ema_decay = 0.997
+batch_size = 4096
+check_val_every = 2000
+lr_scheduler = "reduce_lr_on_plateau"
+factor = 0.90
+reduce_lr_patience = 50
+closs_weight_schedule = "anneal"
+c_lambda = 1.0
+d_lambda = 1.0
+resume_every = 500
+keep_last_k_resume = 3
+
+[sample]
+batch_size = 10000
+
+# Phase 1: class conditioning
+[class_conditioning]
+enabled = true
+label_col_index = 0
+target_class_for_eval = 1
+
+# Phase 2: tail-aware loss (selected gentle+normalized config)
+[tail_aware_loss]
+enabled = true
+alpha = 0.5
+beta = 1.5
+class_balance_gamma = 0.25
+class_balance_cap = 3.0
+normalize_batch_mean = true
+cache_dir = "tabdiff/cache/tail_stats"
+
+# Phase 2 Approach B disabled
+[rare_row_sampler]
+enabled = false
+
+# Phase 3 v2: cross-attention + MI bias  (with bug fix)
+# -----------------------------------------------------------------------------
+# Bug fixes vs Phase 3 v1 are in tabdiff/modules/transformer.py:
+#   1. CrossAttentionTransformer now uses SEPARATE LayerNorm for K/V stream.
+#      v1 shared one LayerNorm across the decoder query stream and the
+#      encoder key/value stream, forcing them to share normalization
+#      statistics. This was the dominant cause of v1's training degradation.
+#   2. cross_attn output projection is zero-initialised so cross-attn is a
+#      no-op at iteration 0 and gradually comes online (warmup-friendly init).
+#
+# MI diagnostic (from cache inspection) showed mean(off-diag)=0.16, only
+# ~6% of pairs > 0.5. The bias profile is healthy and sparse, so we keep
+# mi_bias_scale = 1.0 (the original setting). Lowering it further would
+# weaken the contribution unnecessarily.
+# -----------------------------------------------------------------------------
+[cross_attention]
+enabled = true
+mi_bias_enabled = true
+mi_bias_scale = 1.0
+mi_n_neighbors = 3
+mi_cache_dir = "tabdiff/cache/mi_matrices"
+
+[diversity_sampling]
+enabled = false
+sigma_annealed_churn = false
+churn_max = 2.0
+churn_min = 0.0
+categorical_temperature_enabled = false
+temperature_max = 2.0
+temperature_min = 1.0
+
+[schema_aware]
+enabled = false
+ordinal_parameterisation = false
+constraint_projection = false
